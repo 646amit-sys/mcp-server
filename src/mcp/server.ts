@@ -7,13 +7,16 @@ import { ProductService } from "../services/ProductService.js";
 
 
 
-
+//creating an MCP server
 const server = new McpServer({
   name: "ecommerce-custom-mcp",
   version: "1.0.0"
 })
+
+//product service instance
 const svc = new ProductService();
 
+//zod for schema validation
 const ProductSchema = z.object({
   id: z.number().int().positive().optional(),
   sku: z.string(),
@@ -25,6 +28,7 @@ const ProductSchema = z.object({
   updated_at: z.union([z.string(), z.date()]).optional()
 });
 
+//product input sent by user in AI call.
 const ProductCreateInput = z.object({
   sku: z.string().min(1),
   name: z.string().min(1),
@@ -35,6 +39,7 @@ const ProductCreateInput = z.object({
 
 
 //Tooling + AI assitance = Sampling
+//tools are used to define actions that modify data.
 server.registerTool(
   "add_product",
   {
@@ -63,6 +68,7 @@ server.registerTool(
 
 );
 //Prompt
+//these are reusable prompt templates
 server.registerPrompt(
   "generate-product-description-template",
   {
@@ -102,7 +108,8 @@ Make it engaging, SEO-friendly, and persuasive.`
 
 
 //sampling
-
+//request AI assistance
+//used to autogenerate description
 server.registerTool(
   "add_product_smart",
   {
@@ -144,7 +151,6 @@ server.registerTool(
 
   }
 )
-
 
 
 server.registerTool(
@@ -197,6 +203,7 @@ server.registerTool(
   }
 );
 
+//resouces for get items
 server.registerResource(
   "products-catalog",
   "products://catalog",
@@ -213,6 +220,7 @@ server.registerResource(
 );
 //assignment <5
 
+//resouces for get items
 server.registerResource(
   "low-stock-products",
   "products://low-stock",
